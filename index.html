@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varavu: know where your factory's money is</title>
+<meta name="description" content="Cash, customer dues, supplier bills and GST in one screen for small manufacturers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;700;800&display=swap">
+<style>
+/* ===== EDIT THIS: your WhatsApp number with country code, digits only, e.g. 919812345678 (also set in the script) ===== */
+:root{--bg:#fbf8f1;--card:#fff;--ink:#14231d;--mute:#52635b;--green:#0f5c45;--deep:#0a3b2d;--gold:#f5a623;--line:#e7e1d3;--red:#b3361f;--soft:#eaf3ee}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (max-width:520px){header .gold{display:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'Mukta Malar',system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.2;margin:0 0 12px;font-weight:800}
+h1{font-size:clamp(34px,5.6vw,60px)}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:22px}
+p{margin:0 0 14px}
+section{padding:64px 0}
+.lead{color:var(--mute);font-size:20px;max-width:46ch}
+header{position:sticky;top:0;z-index:5;background:rgba(251,248,241,.96);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.logo{font-weight:800;font-size:26px;color:var(--deep);display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;border:2px solid transparent;font:700 18px 'Mukta Malar',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.gold{background:var(--gold);color:#22180a}
+.line{border-color:var(--green);color:var(--green);background:transparent}
+.lang{min-height:44px;padding:0 14px;font-size:16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.two{display:grid;gap:40px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0}
+.tag{display:inline-block;background:var(--soft);color:var(--deep);border-radius:99px;padding:4px 14px;font-weight:700;font-size:15px;margin-bottom:14px}
+.phone{background:var(--deep);border-radius:36px;padding:14px;max-width:390px;width:100%;margin:0 auto;box-shadow:0 24px 50px rgba(10,59,45,.25)}
+.screen{background:#fff;border-radius:26px;padding:20px}
+.big{font-size:40px;font-weight:800;line-height:1.1}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
+.row b{white-space:nowrap}
+.red{color:var(--red)}
+.small{font-size:15px;color:var(--mute)}
+.wa{background:#e3f6d5;border-radius:14px;padding:12px 14px;font-size:15px;margin-top:12px}
+.dark{background:var(--deep);color:#f6f3ea}
+.dark .small,.dark .lead{color:#c3d6cc}
+.pain{border-top:5px solid var(--gold)}
+.calc label{display:block;font-weight:700;margin:14px 0 2px}
+.calc output{float:right;color:var(--green);font-weight:800}
+input[type=range]{width:100%;height:36px;accent-color:var(--green)}
+.result{background:var(--deep);color:#fff;border-radius:18px;padding:30px}
+.result .big{color:var(--gold);font-size:clamp(40px,7vw,62px)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.tabs button{min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--ink);font:700 16px 'Mukta Malar',system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+.panel .row{font-size:18px}
+.num{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--gold);align-items:center;justify-content:center;font-weight:800;margin-bottom:10px;color:#22180a}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer}
+details p{margin:10px 0 0;color:var(--mute)}
+footer{padding:30px 0 100px;border-top:1px solid var(--line)}
+.float{position:fixed;right:16px;bottom:16px;z-index:6;box-shadow:0 8px 22px rgba(0,0,0,.25);background:#14703f;color:#fff}
+html[lang=ta] body{font-size:17px}
+html[lang=ta] h1{font-size:clamp(28px,4.4vw,44px)}
+html[lang=ta] h2{font-size:clamp(24px,3.2vw,32px)}
+#app{display:none;min-height:100vh}
+body.in-app #app{display:block}
+body.in-app #site{display:none}
+.abar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap}
+.abar a,.abar button{color:#fff;border-color:rgba(255,255,255,.5)}
+.shell{display:flex;align-items:flex-start;gap:20px;padding:16px;max-width:1360px;margin:0 auto}
+#nav{flex:0 0 210px;display:flex;flex-direction:column;gap:4px;position:sticky;top:84px}
+#nav button{min-height:46px;text-align:left;border:0;background:none;border-radius:10px;padding:4px 14px;font:700 16px 'Mukta Malar',system-ui,sans-serif;color:var(--ink);cursor:pointer}
+#nav button[aria-current=page]{background:var(--green);color:#fff}
+#view{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+#view h1{font-size:30px;margin:0}
+#view h2{font-size:22px;margin:0 0 10px}
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.kpi{font-size:30px;font-weight:800;line-height:1.25}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.scroll{overflow-x:auto}
+#view table{width:100%;border-collapse:collapse;font-size:15px}
+#view th{text-align:left;color:var(--mute);font-size:13px;padding:8px;border-bottom:2px solid var(--line)}
+#view td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right!important;white-space:nowrap}
+.act{min-height:36px;padding:0 12px;border-radius:8px;border:1.5px solid var(--green);background:#fff;color:var(--green);font:700 14px 'Mukta Malar',system-ui,sans-serif;cursor:pointer;margin:2px}
+.act.main{background:var(--green);color:#fff}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--soft);color:var(--deep);white-space:nowrap}
+.pill.bad{background:#fbe5e0;color:#8f2815}.pill.warn{background:#fdefd0;color:#6e4a00}
+#view input,#view select,dialog input,dialog select,#view textarea{min-height:40px;padding:6px 10px;border:1.5px solid #bfc9c2;border-radius:8px;font:16px 'Mukta Malar',system-ui,sans-serif;background:#fff;color:var(--ink);max-width:100%}
+#view textarea{width:100%;min-height:110px}
+#view input.n{width:96px}
+.note{background:#fdefd0;border-radius:10px;padding:10px 14px;font-size:14px;color:#4d3500}
+.bar{height:10px;border-radius:9px;background:var(--soft)}.bar i{display:block;height:10px;border-radius:9px;background:var(--green)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(10,40,30,.55)}
+dialog label{display:block;font-weight:700;margin:8px 0}
+dialog label input,dialog label select{display:block;width:100%}
+@media (max-width:820px){.shell{flex-direction:column;align-items:stretch}#nav{position:static;flex:none;flex-direction:row;overflow-x:auto}#nav button{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div id="site">
+
+<header><div class="wrap">
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h3l1 16zM2 21h20"/></svg>
+    <span data-ta="வரவு">Varavu</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn line lang" id="langBtn" type="button" lang="ta">தமிழ்</button>
+    <a class="btn gold lang" href="#contact" data-ta="டெமோ கேளுங்கள்">Book a demo</a>
+  </div>
+</div></header>
+
+<main>
+<section><div class="wrap two">
+  <div>
+    <span class="tag" data-ta="மெத்தை, ஃபோம் மற்றும் சிறு உற்பத்தியாளர்களுக்காக">For mattress, foam and other small manufacturers</span>
+    <h1 data-ta="உங்கள் பணம் எங்கே சிக்கியிருக்கிறது?">Where is your factory's money stuck?</h1>
+    <p class="lead" data-ta="வர வேண்டிய பணம், கொடுக்க வேண்டிய பில்கள், GST — அனைத்தும் ஒரே திரையில். கணக்கு மொழி தேவையில்லை.">Money to collect, bills to pay and GST due, all on one screen. No accounting language.</p>
+    <div class="cta">
+      <a class="btn gold" href="#calculator" data-ta="சிக்கிய பணத்தைக் கணக்கிடுங்கள்">Check my stuck money</a>
+      <a class="btn line" href="#demo" data-ta="முழு செயலியை முயன்று பாருங்கள்">Try the full app</a>
+    </div>
+  </div>
+  <div class="phone"><div class="screen">
+    <div class="small" data-ta="இன்று வங்கியில் உள்ள பணம் (மாதிரி)">Cash in bank today (sample)</div>
+    <div class="big">₹18,42,600</div>
+    <div class="row"><span data-ta="வாடிக்கையாளர் தாமதம்">Overdue from customers</span><b class="red">₹21.7 L</b></div>
+    <div class="row"><span data-ta="இந்த வாரம் கொடுக்க வேண்டியது">To pay this week</span><b>₹10.4 L</b></div>
+    <div class="row"><span data-ta="GST, டிசம்பர் 20">GST, 20 December</span><b>₹1.73 L</b></div>
+    <div class="wa" data-ta="வணக்கம், ₹5,10,000 பில் 74 நாட்கள் தாமதமாக உள்ளது. இந்த வாரம் செலுத்த முடியுமா?">Hello, our bill of ₹5,10,000 is 74 days overdue. Can you pay this week?</div>
+    <div class="small" style="text-align:right;margin-top:6px" data-ta="ஒரே தட்டில் நினைவூட்டல்">Reminder ready in one tap</div>
+  </div></div>
+</div></section>
+
+<section class="dark"><div class="wrap">
+  <h2 data-ta="இது உங்களுக்கும் நடக்கிறதா?">Does this sound familiar?</h2>
+  <div class="grid" style="margin-top:24px;color:var(--ink)">
+    <div class="card pain"><h3 data-ta="“விற்பனை நன்றாக இருக்கிறது, ஆனால் கையில் பணம் இல்லை”">“Sales are good, but there is no cash”</h3><p data-ta="பணம் வாடிக்கையாளரிடமும் சரக்கிலும் முடங்கிக் கிடக்கிறது.">The money is sitting with customers and in stock.</p></div>
+    <div class="card pain"><h3 data-ta="“யார் எவ்வளவு தர வேண்டும்?”">“Who owes me, and how much?”</h3><p data-ta="பதில் நோட்டிலும், Excel-லிலும், கணக்காளரிடமும் சிதறிக் கிடக்கிறது.">The answer is split between a notebook, Excel and your accountant.</p></div>
+    <div class="card pain"><h3 data-ta="“GST தேதி திடீரென்று வந்துவிட்டது”">“The GST date came suddenly”</h3><p data-ta="கடைசி நேரத்தில் பணம் ஏற்பாடு செய்ய ஓட வேண்டியிருக்கிறது.">Then you rush to arrange money at the last minute.</p></div>
+  </div>
+</div></section>
+
+<section id="calculator"><div class="wrap">
+  <h2 data-ta="உங்கள் பணம் எவ்வளவு முடங்கியுள்ளது?">How much of your money is locked?</h2>
+  <p class="lead" data-ta="உங்கள் எண்களுக்கு ஏற்ப நகர்த்துங்கள்.">Move the sliders to match your business.</p>
+  <div class="two" style="margin-top:24px;align-items:start">
+    <div class="card calc">
+      <label for="s"><span data-ta="மாத விற்பனை">Monthly sales</span><output id="so" for="s"></output></label>
+      <input type="range" id="s" min="2" max="200" value="25">
+      <label for="d"><span data-ta="வாடிக்கையாளர் பணம் தர ஆகும் நாட்கள்">Days customers take to pay</span><output id="do" for="d"></output></label>
+      <input type="range" id="d" min="0" max="150" value="60">
+      <label for="i"><span data-ta="சரக்கு தங்கும் நாட்கள்">Days stock stays with you</span><output id="io" for="i"></output></label>
+      <input type="range" id="i" min="0" max="150" value="45">
+      <label for="p"><span data-ta="சப்ளையருக்கு நீங்கள் பணம் தரும் நாட்கள்">Days you take to pay suppliers</span><output id="po" for="p"></output></label>
+      <input type="range" id="p" min="0" max="90" value="40">
+    </div>
+    <div class="result" aria-live="polite">
+      <div data-ta="தொழிலில் முடங்கியுள்ள பணம்">Money locked in your business</div>
+      <div class="big" id="locked"></div>
+      <p data-ta="வாடிக்கையாளர்களிடமிருந்து 10 நாட்கள் முன்னதாக வசூலித்தால், விடுவிக்கப்படும் பணம்:">Collect from customers 10 days sooner and you free up:</p>
+      <div class="big" id="freed" style="font-size:40px"></div>
+      <p class="small" style="color:#c3d6cc;margin-top:14px" data-ta="தோராயமான கணக்கு. பொருள் செலவு விற்பனையில் 70% என்றும், ஒரு மாதம் 30 நாட்கள் என்றும் எடுத்துக்கொள்ளப்பட்டுள்ளது.">A rough estimate. It assumes material cost is 70% of sales and a month of 30 days.</p>
+      <a class="btn gold" href="#contact" data-ta="இதைக் குறைக்க உதவுங்கள்">Help me reduce this</a>
+    </div>
+  </div>
+</div></section>
+
+<section id="look" style="background:var(--soft)"><div class="wrap">
+  <h2 data-ta="ஒரு தட்டில் பதில்">Answers in one tap</h2>
+  <p class="small" data-ta="கீழே உள்ளவை மாதிரி எண்கள்.">The figures below are samples.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" type="button" aria-selected="true" aria-controls="t1" data-ta="வசூல்">Collect</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="t2" data-ta="செலுத்து">Pay</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="t3">GST</button>
+    <button role="tab" type="button" aria-selected="false" aria-controls="t4" data-ta="வரும் வாரங்கள்">Coming weeks</button>
+  </div>
+  <div class="card panel" id="t1" role="tabpanel">
+    <h3 data-ta="முதலில் யாரை அழைக்க வேண்டும்">Whom to call first</h3>
+    <div class="row"><span>Kumaran Furnitures · <span data-ta="74 நாட்கள் தாமதம்">74 days late</span></span><b class="red">₹5,10,000</b></div>
+    <div class="row"><span>Nila Home Store · <span data-ta="48 நாட்கள் தாமதம்">48 days late</span></span><b>₹6,45,000</b></div>
+    <div class="row"><span>Meenakshi Hostels · <span data-ta="12 நாட்கள் தாமதம்">12 days late</span></span><b>₹4,15,000</b></div>
+  </div>
+  <div class="card panel" id="t2" role="tabpanel" hidden>
+    <h3 data-ta="இந்த வாரம் கொடுக்க வேண்டியவை">Due this week</h3>
+    <div class="row"><span data-ta="Shree Polymers · சிறு நிறுவன (MSME) பில், தாமதிக்க வேண்டாம்">Shree Polymers · MSME bill, do not delay</span><b class="red">₹4,12,000</b></div>
+    <div class="row"><span data-ta="மின் கட்டணம்">Electricity bill</span><b>₹2,18,500</b></div>
+    <div class="row"><span data-ta="முன்கூட்டிய வருமான வரி">Advance tax</span><b>₹1,80,000</b></div>
+  </div>
+  <div class="card panel" id="t3" role="tabpanel" hidden>
+    <h3 data-ta="இந்த மாத GST">GST this month</h3>
+    <div class="row"><span data-ta="விற்பனை மீதான வரி">Tax on your sales</span><b>₹5,58,000</b></div>
+    <div class="row"><span data-ta="இதுவரை கிடைத்த உள்ளீட்டு வரிக் கடன்">Input credit received so far</span><b>₹3,97,800</b></div>
+    <div class="row"><span data-ta="தலைகீழ் கட்டண வரி">Reverse charge tax</span><b>₹12,600</b></div>
+    <div class="row"><span data-ta="செலுத்த வேண்டிய பணம்">Cash to pay</span><b>₹1,72,800</b></div>
+  </div>
+  <div class="card panel" id="t4" role="tabpanel" hidden>
+    <h3 data-ta="பணத் தட்டுப்பாடு வரும் முன்பே எச்சரிக்கை">A warning before cash runs short</h3>
+    <div class="row"><span data-ta="டிசம்பர் 14 வாரம்">Week of 14 December</span><b>₹20.1 L</b></div>
+    <div class="row"><span data-ta="டிசம்பர் 28 வாரம்">Week of 28 December</span><b>₹39.9 L</b></div>
+    <div class="row"><span data-ta="ஜனவரி 4 வாரம் · குறைந்தபட்ச அளவுக்குக் கீழே">Week of 4 January · below your minimum</span><b class="red">₹7.5 L</b></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 data-ta="தொடங்குவது எளிது">Getting started is simple</h2>
+  <p class="small" data-ta="நாங்கள் உருவாக்கி வரும் திட்டம் இது.">This is how we plan it to work. The product is in early development.</p>
+  <div class="grid" style="margin-top:20px">
+    <div class="card"><span class="num">1</span><h3 data-ta="பில்களைக் கொண்டு வாருங்கள்">Bring your bills</h3><p data-ta="Tally அல்லது Excel கோப்பு, வங்கி அறிக்கை.">A Tally or Excel export, and your bank statement.</p></div>
+    <div class="card"><span class="num">2</span><h3 data-ta="இன்றைய நிலையைப் பாருங்கள்">See today's position</h3><p data-ta="யார் தர வேண்டும், யாருக்குத் தர வேண்டும்.">Who owes you and whom you owe.</p></div>
+    <div class="card"><span class="num">3</span><h3 data-ta="செயல்படுங்கள்">Act on it</h3><p data-ta="நினைவூட்டல் அனுப்புங்கள், பணம் செலுத்தும் நாளைத் திட்டமிடுங்கள்.">Send reminders and plan your payment days.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2 data-ta="உங்கள் கேள்விகள்">Your questions</h2>
+  <details><summary data-ta="எனக்குக் கணக்கியல் தெரிய வேண்டுமா?">Do I need to know accounting?</summary><p data-ta="வேண்டாம். திரைகள் எளிய சொற்களில் இருக்கும்.">No. The screens are planned in everyday words.</p></details>
+  <details><summary data-ta="என் கணக்காளருக்குப் பதிலா இது?">Does it replace my accountant?</summary><p data-ta="இல்லை. GST தாக்கல் உங்கள் கணக்காளரே செய்வார். அவருக்குத் தேவையான எண்களைத் தயார் செய்து தரும்.">No. Your accountant still files GST. The tool prepares the figures for them.</p></details>
+  <details><summary data-ta="என் தரவு பாதுகாப்பாக இருக்குமா?">Is my data safe?</summary><p data-ta="உங்கள் தரவை மறையாக்கம் (encryption) செய்து வைப்பதே எங்கள் திட்டம். விவரங்களை டெமோவில் கேளுங்கள்.">We plan to keep your data encrypted. Ask us for the details at the demo.</p></details>
+  <details><summary data-ta="விலை என்ன?">What does it cost?</summary><p data-ta="விலை இன்னும் முடிவாகவில்லை. முதலில் சேரும் தொழிற்சாலைகளிடம் கருத்துக் கேட்கிறோம்.">Pricing is not decided yet. We are asking our first factories what is fair.</p></details>
+</div></section>
+
+<section id="contact" class="dark"><div class="wrap" style="text-align:center">
+  <h2 data-ta="15 நிமிட டெமோ பாருங்கள்">See a 15-minute demo</h2>
+  <p class="lead" style="margin:0 auto" data-ta="முதல் 10 தொழிற்சாலைகளைத் தேடுகிறோம்.">We are looking for our first 10 factories.</p>
+  <div class="cta" style="justify-content:center"><a class="btn gold wa-link" href="#contact" data-ta="WhatsApp-ல் செய்தி அனுப்புங்கள்">Message us on WhatsApp</a></div>
+  <p class="small" id="noNumber" hidden style="margin-top:14px">Add your WhatsApp number in the script at the bottom of this file.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap small">Varavu · <span data-ta="காட்டப்பட்டுள்ள பெயர்களும் எண்களும் மாதிரிகள்.">All names and figures shown are samples.</span></div></footer>
+<a class="btn float wa-link" href="#contact">WhatsApp</a>
+</div>
+<div id="app">
+  <div class="abar">
+    <strong id="biz"></strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn line lang" type="button" id="langBtn2"></button>
+      <a class="btn line lang" href="#top" id="back"></a>
+    </div>
+  </div>
+  <div class="shell"><nav id="nav" aria-label="App"></nav><div id="view"></div></div>
+  <dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+</div>
+
+<script>
+// ===== EDIT THIS: country code + number, digits only. Example: "919812345678" =====
+const WHATSAPP = "";
+
+document.querySelectorAll(".wa-link").forEach(a => a.addEventListener("click", e => {
+  if (!WHATSAPP) { document.getElementById("noNumber").hidden = false; return; }
+  e.preventDefault();
+  const msg = document.documentElement.lang === "ta" ? "வணக்கம், வரவு டெமோ பார்க்க விரும்புகிறேன்." : "Hello, I would like a Varavu demo.";
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+}));
+
+const $ = id => document.getElementById(id);
+const rupees = lakh => lakh >= 100 ? "₹" + (lakh / 100).toFixed(2) + (ta() ? " கோடி" : " crore") : "₹" + lakh.toFixed(1) + (ta() ? " லட்சம்" : " lakh");
+const ta = () => document.documentElement.lang === "ta";
+function calc() {
+  const s = +$("s").value, d = +$("d").value, i = +$("i").value, p = +$("p").value;
+  const locked = s * d / 30 + 0.7 * s * (i - p) / 30;
+  const unit = ta() ? " நாட்கள்" : " days";
+  $("so").textContent = rupees(s);
+  $("do").textContent = d + unit; $("io").textContent = i + unit; $("po").textContent = p + unit;
+  $("locked").textContent = rupees(Math.max(0, locked));
+  $("freed").textContent = rupees(s * Math.min(10, d) / 30);
+}
+["s","d","i","p"].forEach(id => $(id).addEventListener("input", calc));
+
+const tabs = [...document.querySelectorAll("[role=tab]")];
+tabs.forEach(t => t.addEventListener("click", () => tabs.forEach(x => {
+  x.setAttribute("aria-selected", x === t);
+  $(x.getAttribute("aria-controls")).hidden = x !== t;
+})));
+
+const texts = [...document.querySelectorAll("[data-ta]")].map(el => ({ el, en: el.textContent }));
+function setLang(l) {
+  document.documentElement.lang = l;
+  texts.forEach(({ el, en }) => el.textContent = l === "ta" ? el.dataset.ta : en);
+  $("langBtn").textContent = l === "ta" ? "English" : "தமிழ்";
+  $("langBtn").lang = l === "ta" ? "en" : "ta";
+  calc();
+}
+$("langBtn").addEventListener("click", () => setLang(ta() ? "en" : "ta"));
+calc();
+
+/* ===== App demo. Data stays in this browser (localStorage), not encrypted. ===== */
+const TA={"Today":"இன்று","Sales":"விற்பனை","Purchases":"கொள்முதல்","Cash flow":"பணப்புழக்கம்","Stock":"சரக்கு","Costing":"செலவு & லாபம்","Banking":"வங்கி","Loans & assets":"கடன் & சொத்து","Calendar":"காலண்டர்","Settings":"அமைப்புகள்","Back to website":"இணையதளத்துக்குத் திரும்பு",
+"Demo with sample data. Today is taken as 12 December 2026. Data is saved only in this browser, without encryption, so do not enter real records.":"மாதிரித் தரவுடன் டெமோ. இன்றைய தேதி 12 டிசம்பர் 2026. தரவு இந்த உலாவியில் மட்டும், மறையாக்கம் இல்லாமல் சேமிக்கப்படும். உண்மையான பதிவுகளை உள்ளிட வேண்டாம்.",
+"Cash in bank":"வங்கியில் பணம்","Cash runway":"பணம் நீடிக்கும் நாட்கள்","Overdue from customers":"வாடிக்கையாளர் தாமதத் தொகை","GST to pay":"செலுத்த வேண்டிய GST","days":"நாட்கள்","Due in the next 7 days":"அடுத்த 7 நாட்களில் செலுத்த வேண்டியவை","Needs attention":"கவனிக்க வேண்டியவை","Cash cycle":"பணச் சுழற்சி","Customer days":"வாடிக்கையாளர் நாட்கள்","Stock days":"சரக்கு நாட்கள்","Supplier days":"சப்ளையர் நாட்கள்","Money locked for":"பணம் முடங்கும் காலம்",
+"Payment":"செலுத்துதல்","Date":"தேதி","Amount":"தொகை","Customer":"வாடிக்கையாளர்","Supplier":"சப்ளையர்","Due":"கெடு தேதி","Status":"நிலை","Action":"செயல்","Invoice":"விலைப்பட்டியல்","Bill":"பில்",
+"Add invoice":"விலைப்பட்டியல் சேர்","Add bill":"பில் சேர்","Mark received":"பெறப்பட்டது","Mark paid":"செலுத்தப்பட்டது","Remind":"நினைவூட்டு","Paid":"செலுத்தியது","Not due":"கெடு வரவில்லை","days late":"நாட்கள் தாமதம்","MSME limit":"MSME கெடு","days left":"நாட்கள் உள்ளன","Ageing":"தாமத வகைப்பாடு","1–30 days":"1–30 நாட்கள்","31–60 days":"31–60 நாட்கள்","61–90 days":"61–90 நாட்கள்","Over 90 days":"90 நாட்களுக்கு மேல்","To be collected":"வசூலிக்க வேண்டியது","To be paid":"செலுத்த வேண்டியது",
+"Expected":"எதிர்பார்ப்பு","Customers 30 days late":"வாடிக்கையாளர் 30 நாள் தாமதம்","Sales 20% lower":"விற்பனை 20% குறைவு","Week of":"வாரம்","Money in":"வரவு","Money out":"செலவு","Closing":"இருப்பு","Below minimum":"குறைந்தபட்சத்துக்குக் கீழ்","OK":"சரி","Lowest week":"மிகக் குறைந்த வாரம்","Closing cash by week (₹ lakh)":"வாராந்திர பண இருப்பு (₹ லட்சம்)",
+"Forecast uses open invoices and bills, fixed payments, and the weekly sales and spending set in Settings.":"நிலுவை விலைப்பட்டியல், பில், நிலையான செலவுகள் மற்றும் அமைப்புகளில் உள்ள வாராந்திர மதிப்பீடுகளைக் கொண்டு கணிக்கப்படுகிறது.",
+"Tax head":"வரி வகை","Output tax":"விற்பனை வரி","Input credit":"உள்ளீட்டு வரிக் கடன்","Cash to pay":"செலுத்த வேண்டிய பணம்","Total":"மொத்தம்","Reverse charge":"தலைகீழ் கட்டணம்","Supplier invoices for November":"நவம்பர் சப்ளையர் பில்கள்","In GSTR-2B":"GSTR-2B-ல் உள்ளது","Missing":"இல்லை","Change":"மாற்று","Export for accountant":"கணக்காளருக்கு ஏற்றுமதி","Credit missing":"விடுபட்ட வரிக் கடன்","Confirm all figures with your accountant before filing.":"தாக்கல் செய்யும் முன் கணக்காளரிடம் சரிபார்க்கவும்.",
+"Item":"பொருள்","Type":"வகை","Quantity":"அளவு","Value":"மதிப்பு","Raw material":"மூலப்பொருள்","In process":"தயாரிப்பில்","Finished":"முடிந்த பொருள்","Low":"குறைவு","Stock value":"சரக்கு மதிப்பு","Job work outside":"வெளியில் ஜாப் வொர்க்","Job worker":"ஜாப் வொர்க்கர்","Sent on":"அனுப்பிய தேதி","Returned":"திரும்பியது",
+"Product":"தயாரிப்பு","Price":"விலை","Material":"பொருள் செலவு","Job work":"ஜாப் வொர்க்","Power":"மின்சாரம்","Labour":"கூலி","Margin":"லாபம்","Units a month":"மாத அலகுகள்","Monthly contribution":"மாத பங்களிப்பு","Fixed costs a month":"மாத நிலையான செலவு","Break-even sales":"லாப-நட்டமற்ற விற்பனை",
+"Import bank statement":"வங்கி அறிக்கை இறக்குமதி","Paste lines as: date, description, amount. Use a minus sign for payments.":"தேதி, விவரம், தொகை என ஒட்டவும். செலுத்தியவற்றுக்கு கழித்தல் குறி.","Load sample":"மாதிரி ஏற்று","Match":"பொருத்து","Confirm":"உறுதி செய்","Choose CSV file":"CSV கோப்பைத் தேர்வு செய்","Description":"விவரம்","Matched with":"பொருந்தியது","No match":"பொருத்தம் இல்லை","Done":"முடிந்தது",
+"Loan":"கடன்","Outstanding":"நிலுவை","Rate a year":"ஆண்டு வட்டி","Monthly EMI":"மாத EMI","Limit used":"பயன்படுத்திய வரம்பு","Machine":"இயந்திரம்","Cost":"விலை மதிப்பு","Book value":"கணக்கு மதிப்பு","Working-capital limit":"நடப்பு மூலதன வரம்பு",
+"Filing or payment":"தாக்கல் / செலுத்துதல்","Business name":"நிறுவனப் பெயர்","Unused credit limit":"பயன்படுத்தாத கடன் வரம்பு","Minimum balance to keep":"குறைந்தபட்ச இருப்பு","New sales collected a week":"வாராந்திர புதிய வசூல்","Purchases and wages a week":"வாராந்திர கொள்முதல், கூலி","Save":"சேமி","Cancel":"ரத்து","Download backup":"காப்பு பதிவிறக்கம்","Restore backup":"காப்பிலிருந்து மீட்டெடு","Reset sample data":"மாதிரித் தரவை மீட்டமை","Name":"பெயர்","Amount before GST":"GST-க்கு முந்தைய தொகை","GST rate %":"GST விகிதம் %","Other state (IGST)":"வெளி மாநிலம் (IGST)","Micro or small supplier":"குறு/சிறு சப்ளையர்","Yes":"ஆம்","No":"இல்லை","Due date":"கெடு தேதி","Bill date":"பில் தேதி",
+"Electricity":"மின் கட்டணம்","PF and ESI":"PF மற்றும் ESI","Term loan EMI":"கடன் EMI","Advance tax":"முன்கூட்டிய வரி","Wages":"கூலி","Rent":"வாடகை","Machine advance":"இயந்திர முன்பணம்","TDS deposit":"TDS செலுத்துதல்","GSTR-1 (sales return)":"GSTR-1 (விற்பனை ரிட்டர்ன்)","GSTR-3B and payment":"GSTR-3B மற்றும் செலுத்துதல்","GST annual return":"GST ஆண்டு ரிட்டர்ன்","ITC-04 (job work)":"ITC-04 (ஜாப் வொர்க்)","Start reading here":"","is below your minimum in the week of":"குறைந்தபட்சத்துக்குக் கீழே செல்லும் வாரம்","overdue":"தாமதம்","supplier bills missing from GSTR-2B":"பில்கள் GSTR-2B-ல் இல்லை","Stock is low":"சரக்கு குறைவு","Nothing urgent":"அவசரம் எதுவும் இல்லை","Cash":"பணம்"};
+const isTa=()=>document.documentElement.lang==="ta";
+const t=k=>isTa()&&TA[k]||k;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NOW=Date.parse("2026-12-12"), DAY=864e5;
+const days=(a,b=NOW)=>Math.round((Date.parse(a)-b)/DAY);
+const dt=s=>new Date(s).toLocaleDateString(isTa()?"ta-IN":"en-IN",{day:"numeric",month:"short",timeZone:"UTC"});
+const rs=n=>(n<0?"−₹":"₹")+Math.abs(Math.round(n)).toLocaleString("en-IN");
+const L=n=>"₹"+(n/1e5).toFixed(1)+"L";
+const gross=x=>Math.round(x.base*(1+x.rate/100)), tax=x=>x.base*x.rate/100;
+
+function seed(){
+  const inv=(id,party,date,due,base,inter)=>({id,party,date,due,base,rate:18,inter:!!inter,paid:false});
+  const bill=(id,party,date,due,base,msme,in2b,inter)=>({id,party,date,due,base,rate:18,msme:!!msme,in2b:!!in2b,inter:!!inter,paid:false});
+  return {biz:"Sri Balaji Foam & Mattress (sample)",bank:1842600,limit:2150000,min:1000000,newSales:1050000,spend:760000,fixedCost:900000,
+  invoices:[inv("S-101","Kumaran Furnitures","2026-08-15","2026-09-29",432203),inv("S-102","Vetri Furniture Mart","2026-07-24","2026-09-07",271186),inv("S-118","Nila Home Store","2026-09-10","2026-10-25",546610),inv("S-131","Lotus Residency","2026-09-25","2026-11-09",237288,1),inv("S-140","Meenakshi Hostels","2026-10-16","2026-11-30",351695),
+    inv("S-151","Nila Home Store","2026-11-05","2026-12-20",820000),inv("S-155","Kumaran Furnitures","2026-11-14","2026-12-29",640000),inv("S-158","Lotus Residency","2026-11-22","2027-01-06",910000,1),inv("S-162","Meenakshi Hostels","2026-11-28","2027-01-12",730000)],
+  bills:[bill("P-77","Shree Polymers","2026-11-01","2026-12-16",349152.5,1,0),bill("P-81","Vega Packaging","2026-11-12","2026-12-27",123900,1,0),bill("P-84","Sun Fabrics","2026-11-18","2027-01-02",58475,1,0),bill("P-85","Bharat Chemicals","2026-11-20","2027-01-04",1240000,0,1,1),bill("P-88","Coimbatore Coir","2026-11-26","2027-01-10",560000,1,1),bill("P-90","Lakshmi Traders","2026-11-29","2027-01-13",410000,0,1)],
+  fixed:[{name:"Advance tax",date:"2026-12-15",amt:180000,every:3},{name:"PF and ESI",date:"2026-12-15",amt:96400,every:1},{name:"Term loan EMI",date:"2026-12-15",amt:135000,every:1},{name:"Electricity",date:"2026-12-18",amt:218500,every:1},{name:"Wages",date:"2027-01-05",amt:620000,every:1},{name:"Rent",date:"2027-01-05",amt:85000,every:1},{name:"Machine advance",date:"2027-01-05",amt:1800000,every:99}],
+  stock:[{name:"Polyol",type:"Raw material",qty:3200,unit:"kg",rate:165,min:4000},{name:"TDI",type:"Raw material",qty:900,unit:"kg",rate:260,min:2000},{name:"Quilt fabric",type:"Raw material",qty:2400,unit:"m",rate:140,min:2000},{name:"Coir sheet",type:"Raw material",qty:450,unit:"nos",rate:650,min:250},{name:"Foam blocks (curing)",type:"In process",qty:380,unit:"nos",rate:1800,min:0},{name:"Mattresses",type:"Finished",qty:210,unit:"nos",rate:4100,min:150}],
+  jobs:[{party:"Sri Quilting Works",item:"Mattress covers × 300",date:"2026-02-04"},{party:"KMR Carpentry",item:"Bed frames × 40",date:"2026-11-20"}],
+  products:[{name:"Foam mattress 6 inch",price:6800,material:4100,job:250,power:120,labour:450,units:420},{name:"Coir foam mattress",price:5400,material:3500,job:200,power:90,labour:420,units:300},{name:"Pillow",price:320,material:230,job:0,power:8,labour:35,units:3000},{name:"PU foam sheet",price:1150,material:990,job:0,power:45,labour:140,units:600}],
+  loans:[{name:"Term loan (foaming plant)",out:3850000,rate:11.5,emi:135000},{name:"Working-capital limit",out:2850000,rate:10.75,emi:0,cap:5000000}],
+  assets:[{name:"Foam cutting machine",cost:4800000,date:"2024-06-10",life:10},{name:"Quilting machine",cost:1400000,date:"2022-01-15",life:10}],
+  bankLines:[]};
+}
+let S=seed(), page="Today", scen="Expected";
+try{const x=JSON.parse(localStorage.getItem("varavu_foam"));if(x&&x.invoices)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem("varavu_foam",JSON.stringify(S))}catch(e){}};
+
+const open=a=>a.filter(x=>!x.paid), sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+const overdue=()=>open(S.invoices).filter(x=>days(x.due)<0).sort((a,b)=>gross(b)-gross(a));
+const nov=a=>a.filter(x=>x.date.startsWith("2026-11"));
+function gst(){
+  const by=(a,h)=>sum(a,x=>h==="IGST"?(x.inter?tax(x):0):(x.inter?0:tax(x)/2));
+  const H=["IGST","CGST","SGST"], out={}, itc={};
+  H.forEach(h=>{out[h]=by(nov(S.invoices),h);itc[h]=by(nov(S.bills).filter(b=>b.in2b),h)});
+  const due={...out}, cr={...itc};
+  const use=(c,h)=>{const n=Math.min(cr[c],due[h]);cr[c]-=n;due[h]-=n};
+  use("IGST","IGST");use("IGST","CGST");use("IGST","SGST");use("CGST","CGST");use("CGST","IGST");use("SGST","SGST");use("SGST","IGST");
+  const rcm=12600;
+  return {H,out,itc,due,rcm,pay:due.IGST+due.CGST+due.SGST+rcm,missing:sum(nov(S.bills).filter(b=>!b.in2b),tax)};
+}
+const addMonths=(s,m)=>{const d=new Date(s);d.setUTCMonth(d.getUTCMonth()+m);return d.toISOString().slice(0,10)};
+function forecast(s){
+  const start=Date.parse("2026-12-14"), W=Array.from({length:13},(_,i)=>({date:new Date(start+i*7*DAY).toISOString().slice(0,10),in:0,out:0}));
+  const put=(date,k,v)=>{const i=Math.max(0,Math.floor((Date.parse(date)-start)/(7*DAY)));if(i<13)W[i][k]+=v};
+  const late=s==="Customers 30 days late"?28:0, f=s==="Sales 20% lower"?.8:1;
+  open(S.invoices).forEach(x=>{const od=days(x.due)<0;const d=od?start+(Math.min(3,Math.floor(-days(x.due)/30)))*7*DAY:Date.parse(x.due);put(new Date(d+late*DAY).toISOString(),"in",gross(x))});
+  open(S.bills).forEach(x=>put(x.due,"out",gross(x)));
+  S.fixed.forEach(p=>{for(let m=0;m<4;m+=p.every)put(addMonths(p.date,m),"out",p.amt)});
+  const g=gst().pay;["2026-12-20","2027-01-20","2027-02-20","2027-03-20"].forEach(d=>put(d,"out",g));
+  W.forEach((w,i)=>{if(i>=5+late/7)w.in+=S.newSales*f;if(i>=5)w.out+=S.spend});
+  let c=S.bank;W.forEach(w=>{c+=w.in-w.out;w.close=c});return W;
+}
+function dueList(n){
+  const list=[...S.fixed.map(p=>({name:t(p.name),date:p.date,amt:p.amt})),...open(S.bills).map(b=>({name:b.party,date:b.due,amt:gross(b),msme:b.msme})),{name:"GST",date:"2026-12-20",amt:gst().pay}];
+  return list.filter(x=>days(x.date)<=n).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function ratios(){
+  const rec=sum(open(S.invoices),gross), pay=sum(open(S.bills),gross), stock=sum(S.stock,x=>x.qty*x.rate);
+  const sales=sum(S.products,p=>p.price*p.units), cogs=sum(S.products,p=>(p.material+p.job+p.power+p.labour)*p.units), buy=sum(S.products,p=>(p.material+p.job)*p.units);
+  return {rec,pay,stock,dso:Math.round(rec/(sales*1.18)*30),dio:Math.round(stock/cogs*30),dpo:Math.round(pay/(buy*1.18)*30)};
+}
+
+const h2=k=>`<h2>${t(k)}</h2>`;
+const card=(h,b)=>`<section class="card">${h?h2(h):""}${b}</section>`;
+const kpi=(l,v,c="")=>`<section class="card"><div class="small">${t(l)}</div><div class="kpi ${c}">${v}</div></section>`;
+const kpis=(...a)=>`<div class="kpis">${a.join("")}</div>`;
+const pill=(x,c="")=>`<span class="pill ${c}">${x}</span>`;
+const btn=(label,act,id="",main)=>`<button type="button" class="act ${main?"main":""}" data-act="${act}" data-id="${esc(id)}">${t(label)}</button>`;
+const table=(heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>`<th class="${h[1]?"r":""}">${t(h[0])}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${heads[i][1]?"r":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const bars=items=>{const m=Math.max(1,...items.map(i=>i[1]));return items.map(([n,v,s])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${t(n)}</span><b>${s}</b></div><div class="bar"><i style="width:${Math.max(0,v)/m*100}%"></i></div></div>`).join("")};
+function chart(W){
+  const vals=W.map(w=>w.close).concat(S.min,0), hi=Math.max(...vals), lo=Math.min(...vals), Y=v=>20+(hi-v)/(hi-lo||1)*190;
+  return `<div class="scroll"><svg viewBox="0 0 780 260" width="100%" style="min-width:620px" role="img" aria-label="${t("Closing cash by week (₹ lakh)")}">${W.map((w,i)=>{const x=10+i*59,a=Y(Math.max(w.close,0)),b=Y(Math.min(w.close,0));return `<rect x="${x}" y="${a}" width="42" height="${Math.max(2,b-a)}" rx="6" fill="${w.close<S.min?"#c8452c":"#0f5c45"}"/><text x="${x+21}" y="${a-5}" text-anchor="middle" font-size="12" fill="#14231d">${(w.close/1e5).toFixed(1)}</text><text x="${x+21}" y="248" text-anchor="middle" font-size="11" fill="#52635b">${dt(w.date)}</text>`}).join("")}<line x1="0" x2="780" y1="${Y(S.min)}" y2="${Y(S.min)}" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 5"/></svg></div>`;
+}
+const status=x=>x.paid?pill(t("Paid")):days(x.due)<0?pill(-days(x.due)+" "+t("days late"),"bad"):pill(t("Not due"),"warn");
+
+const VIEWS={
+"Today"(){
+  const r=ratios(), od=sum(overdue(),gross), burn=(S.spend+sum(S.fixed,p=>p.amt/p.every)/4.3)/7, low=forecast("Expected").find(w=>w.close<S.min), g=gst(), al=[];
+  if(low)al.push(pill(t("Cash"),"bad")+` ${L(low.close)} ${t("is below your minimum in the week of")} ${dt(low.date)}`);
+  overdue().slice(0,2).forEach(x=>al.push(pill(t("overdue"),"warn")+` ${esc(x.party)}: ${rs(gross(x))}, ${-days(x.due)} ${t("days late")}`));
+  if(g.missing)al.push(pill("GST","warn")+` ${rs(g.missing)}: ${t("supplier bills missing from GSTR-2B")}`);
+  S.stock.filter(s=>s.qty<s.min).forEach(s=>al.push(pill(t("Stock is low"),"warn")+" "+esc(s.name)));
+  return kpis(kpi("Cash in bank",L(S.bank)),kpi("Cash runway",Math.round((S.bank+S.limit)/burn)+" "+t("days")),kpi("Overdue from customers",L(od),"red"),kpi("GST to pay",L(g.pay)))+
+  `<div class="cols">${card("Due in the next 7 days",table([["Payment"],["Date"],["Amount",1]],dueList(7).map(d=>[esc(d.name)+(d.msme?" "+pill(t("MSME limit"),"bad"):""),dt(d.date),rs(d.amt)])))}${card("Needs attention",al.map(a=>`<p>${a}</p>`).join("")||t("Nothing urgent"))}</div>`+
+  card("Cash cycle",bars([["Customer days",r.dso,r.dso],["Stock days",r.dio,r.dio],["Supplier days",r.dpo,r.dpo]])+`<p><b>${t("Money locked for")} ${r.dso+r.dio-r.dpo} ${t("days")}</b></p>`)+card("Closing cash by week (₹ lakh)",chart(forecast("Expected")));
+},
+"Sales"(){
+  const o=open(S.invoices), band=(a,b)=>sum(o.filter(x=>-days(x.due)>=a&&-days(x.due)<=b),gross);
+  return kpis(kpi("To be collected",L(sum(o,gross))),kpi("Overdue from customers",L(sum(overdue(),gross)),"red"))+
+  card("Ageing",bars([["Not due",-1e9,0],["1–30 days",1,30],["31–60 days",31,60],["61–90 days",61,90],["Over 90 days",91,1e9]].map(([n,a,b])=>[n,band(a,b),L(band(a,b))])))+
+  card("",btn("Add invoice","addInv","",1)+table([["Invoice"],["Customer"],["Due"],["Amount",1],["Status"],["Action"]],[...S.invoices].sort((a,b)=>a.paid-b.paid||a.due.localeCompare(b.due)).map(x=>[esc(x.id),esc(x.party),dt(x.due),rs(gross(x)),status(x),x.paid?"":btn("Remind","remind",x.id)+btn("Mark received","payInv",x.id)])));
+},
+"Purchases"(){
+  return kpis(kpi("To be paid",L(sum(open(S.bills),gross))),kpi("MSME limit",L(sum(open(S.bills).filter(b=>b.msme),gross))))+
+  card("",btn("Add bill","addBill","",1)+table([["Bill"],["Supplier"],["Due"],["Amount",1],["Status"],["Action"]],[...S.bills].sort((a,b)=>a.paid-b.paid||a.due.localeCompare(b.due)).map(x=>[esc(x.id),esc(x.party),dt(x.due),rs(gross(x)),x.paid?status(x):x.msme&&days(x.due)>=0?pill(t("MSME limit")+": "+days(x.due)+" "+t("days left"),days(x.due)<8?"bad":"warn"):status(x),x.paid?"":btn("Mark paid","payBill",x.id)])));
+},
+"Cash flow"(){
+  const W=forecast(scen), low=W.reduce((a,b)=>b.close<a.close?b:a);
+  return `<div>${["Expected","Customers 30 days late","Sales 20% lower"].map(s=>`<button type="button" class="act ${s===scen?"main":""}" aria-pressed="${s===scen}" data-act="scen" data-id="${s}">${t(s)}</button>`).join("")}</div>`+
+  kpis(kpi("Cash in bank",L(S.bank)),kpi("Lowest week",L(low.close)+` <span class="small">${dt(low.date)}</span>`,low.close<S.min?"red":""))+card("Closing cash by week (₹ lakh)",chart(W)+`<p class="small">${t("Forecast uses open invoices and bills, fixed payments, and the weekly sales and spending set in Settings.")}</p>`)+
+  card("",table([["Week of"],["Money in",1],["Money out",1],["Closing",1],["Status"]],W.map(w=>[dt(w.date),rs(w.in),rs(w.out),rs(w.close),w.close<S.min?pill(t("Below minimum"),"bad"):pill(t("OK"))])));
+},
+"GST"(){
+  const g=gst();
+  return kpis(kpi("Output tax",rs(sum(g.H,h=>g.out[h]))),kpi("Input credit",rs(sum(g.H,h=>g.itc[h]))),kpi("Credit missing",rs(g.missing),"red"),kpi("Cash to pay",rs(g.pay)))+
+  card("",table([["Tax head"],["Output tax",1],["Input credit",1],["Cash to pay",1]],g.H.map(h=>[h,rs(g.out[h]),rs(g.itc[h]),rs(g.due[h])]).concat([[t("Reverse charge"),"","",rs(g.rcm)],["<b>"+t("Total")+"</b>","","","<b>"+rs(g.pay)+"</b>"]]))+btn("Export for accountant","gstCsv")+`<p class="small">${t("Confirm all figures with your accountant before filing.")}</p>`)+
+  card("Supplier invoices for November",table([["Supplier"],["Input credit",1],["Status"],["Action"]],nov(S.bills).map(b=>[esc(b.party),rs(tax(b)),b.in2b?pill(t("In GSTR-2B")):pill(t("Missing"),"bad"),btn("Change","toggle2b",b.id)])));
+},
+"Stock"(){
+  return kpis(kpi("Stock value",L(sum(S.stock,s=>s.qty*s.rate))))+
+  card("",table([["Item"],["Type"],["Quantity",1],["Value",1],["Action"]],S.stock.map((s,i)=>[esc(s.name)+(s.qty<s.min?" "+pill(t("Low"),"bad"):""),t(s.type),s.qty+" "+esc(s.unit),rs(s.qty*s.rate),`<button type="button" class="act" data-act="stock" data-id="${i}" data-v="-100">−100</button><button type="button" class="act" data-act="stock" data-id="${i}" data-v="100">+100</button>`])))+
+  card("Job work outside",table([["Job worker"],["Item"],["Sent on"],["Status"],["Action"]],S.jobs.map((j,i)=>{const left=365+days(j.date);return [esc(j.party),esc(j.item),dt(j.date),pill(left+" "+t("days left"),left<60?"bad":""),btn("Returned","jobBack",i)]})));
+},
+"Costing"(){
+  const P=S.products.map(p=>({...p,m:p.price-p.material-p.job-p.power-p.labour})), contrib=sum(P,p=>p.m*p.units), sales=sum(P,p=>p.price*p.units);
+  const inp=(i,k)=>`<input class="n" type="number" min="0" aria-label="${esc(S.products[i].name)} ${k}" data-p="${i}" data-k="${k}" value="${S.products[i][k]}">`;
+  return kpis(kpi("Monthly contribution",L(contrib)),kpi("Fixed costs a month",L(S.fixedCost)),kpi("Break-even sales",contrib>0?L(S.fixedCost/(contrib/sales)):"–"))+
+  card("",table([["Product"],["Price"],["Material"],["Job work"],["Power"],["Labour"],["Units a month"],["Margin",1]],P.map((p,i)=>[esc(p.name),...["price","material","job","power","labour","units"].map(k=>inp(i,k)),pill(rs(p.m)+" · "+Math.round(p.m/(p.price||1)*100)+"%",p.m<=0?"bad":p.m/p.price<.1?"warn":"")])));
+},
+"Banking"(){
+  return card("Import bank statement",`<p class="small">${t("Paste lines as: date, description, amount. Use a minus sign for payments.")}</p><textarea id="csv" placeholder="2026-12-11, NEFT KUMARAN FURNITURES, 510000"></textarea><p><label>${t("Choose CSV file")} <input type="file" id="file" accept=".csv,text/csv"></label></p>${btn("Load sample","sample")}${btn("Match","match","",1)}`)+
+  (S.bankLines.length?card("",table([["Date"],["Description"],["Amount",1],["Matched with"],["Action"]],S.bankLines.map((b,i)=>[esc(b.date),esc(b.desc),rs(b.amt),b.ref?esc(b.ref):pill(t("No match"),"warn"),b.done?pill(t("Done")):b.ref?btn("Confirm","confirm",i,1):""]))):"");
+},
+"Loans & assets"(){
+  return card("",table([["Loan"],["Outstanding",1],["Rate a year",1],["Monthly EMI",1],["Limit used",1]],S.loans.map(l=>[esc(l.name),rs(l.out),l.rate+"%",l.emi?rs(l.emi):"–",l.cap?Math.round(l.out/l.cap*100)+"%":"–"])))+
+  card("",table([["Machine"],["Date"],["Cost",1],["Book value",1]],S.assets.map(a=>[esc(a.name),esc(a.date),rs(a.cost),rs(Math.max(0,a.cost*(1+days(a.date)/365/a.life)))])));
+},
+"Calendar"(){
+  const C=[["2026-12-15","Advance tax"],["2026-12-15","PF and ESI"],["2026-12-20","GSTR-3B and payment"],["2026-12-31","GST annual return"],["2027-01-07","TDS deposit"],["2027-01-11","GSTR-1 (sales return)"],["2027-01-15","PF and ESI"],["2027-01-20","GSTR-3B and payment"],["2027-03-15","Advance tax"],["2027-04-25","ITC-04 (job work)"]];
+  return card("",table([["Date"],["Filing or payment"],["Status"]],C.map(([d,n])=>[dt(d),t(n),pill(days(d)+" "+t("days left"),days(d)<8?"bad":days(d)<30?"warn":"")])));
+},
+"Settings"(){
+  const f=(k,l,type="number")=>`<p><label>${t(l)}<br><input type="${type}" data-set="${k}" value="${esc(S[k])}"></label></p>`;
+  return card("",f("biz","Business name","text")+f("bank","Cash in bank")+f("limit","Unused credit limit")+f("min","Minimum balance to keep")+f("newSales","New sales collected a week")+f("spend","Purchases and wages a week")+f("fixedCost","Fixed costs a month"))+
+  card("",btn("Download backup","backup")+btn("Reset sample data","reset")+`<p><label>${t("Restore backup")} <input type="file" id="restore" accept=".json"></label></p>`);
+}};
+
+function render(){
+  $("biz").textContent=S.biz;
+  $("back").textContent=t("Back to website");
+  $("langBtn2").textContent=isTa()?"English":"தமிழ்";
+  $("nav").innerHTML=["Today","Insights",...Object.keys(VIEWS).filter(k=>k!=="Today"&&k!=="Insights")].map(k=>`<button type="button" data-page="${k}" ${k===page?'aria-current="page"':""}>${t(k)}</button>`).join("");
+  $("view").innerHTML=`<h1>${t(page)}</h1><div class="note">${t("Demo with sample data. Today is taken as 12 December 2026. Data is saved only in this browser, without encryption, so do not enter real records.")}</div>`+VIEWS[page]();
+}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+text]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function ask(fields,done){
+  $("form").innerHTML=fields.map(([k,l,type,val])=>`<label>${t(l)}${type==="yn"?`<select name="${k}"><option value="">${t("No")}</option><option value="1">${t("Yes")}</option></select>`:`<input name="${k}" type="${type}" value="${val||""}" required ${type==="number"?'min="0"':""}>`}</label>`).join("")+`<button class="act main" value="ok">${t("Save")}</button><button class="act" value="x" formnovalidate>${t("Cancel")}</button>`;
+  $("dlg").returnValue="";
+  $("dlg").onclose=()=>{if($("dlg").returnValue==="ok"){done(Object.fromEntries(new FormData($("form"))));save();render()}};
+  $("dlg").showModal();
+}
+const settle=(x,sign)=>{x.paid=true;S.bank+=sign*gross(x)};
+const ACT={
+  scen:id=>scen=id,
+  payInv:id=>settle(S.invoices.find(x=>x.id===id),1),
+  payBill:id=>settle(S.bills.find(x=>x.id===id),-1),
+  remind(id){const x=S.invoices.find(v=>v.id===id), d=-days(x.due);
+    const msg=isTa()?`வணக்கம் ${x.party}, பில் ${x.id}, தொகை ${rs(gross(x))}, ${d>0?d+" நாட்கள் தாமதமாக உள்ளது":"கெடு "+dt(x.due)}. எப்போது செலுத்துவீர்கள்? - ${S.biz}`:`Hello ${x.party}, bill ${x.id} for ${rs(gross(x))} ${d>0?"is "+d+" days overdue":"is due on "+dt(x.due)}. When can you pay? - ${S.biz}`;
+    window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener")},
+  addInv(){ask([["party","Customer","text"],["base","Amount before GST","number"],["rate","GST rate %","number",18],["due","Due date","date","2027-01-26"],["inter","Other state (IGST)","yn"]],v=>S.invoices.push({id:"S-"+(200+S.invoices.length),party:v.party,date:"2026-12-12",due:v.due,base:+v.base,rate:+v.rate,inter:!!v.inter,paid:false}))},
+  addBill(){ask([["party","Supplier","text"],["base","Amount before GST","number"],["rate","GST rate %","number",18],["date","Bill date","date","2026-12-12"],["due","Due date","date","2027-01-26"],["msme","Micro or small supplier","yn"],["inter","Other state (IGST)","yn"]],v=>{
+    let due=v.due;const cap=new Date(Date.parse(v.date)+45*DAY).toISOString().slice(0,10);if(v.msme&&due>cap)due=cap;
+    S.bills.push({id:"P-"+(200+S.bills.length),party:v.party,date:v.date,due,base:+v.base,rate:+v.rate,msme:!!v.msme,inter:!!v.inter,in2b:false,paid:false})})},
+  toggle2b:id=>{const b=S.bills.find(x=>x.id===id);b.in2b=!b.in2b},
+  gstCsv(){const g=gst();download("gst-november.csv",["Head,Output,Credit,Cash"].concat(g.H.map(h=>[h,g.out[h],g.itc[h],g.due[h]].map(v=>typeof v==="number"?v.toFixed(2):v).join(",")),`Reverse charge,,,${g.rcm}`,`Total,,,${g.pay.toFixed(2)}`).join("\n"))},
+  stock:(id,el)=>{const s=S.stock[id];s.qty=Math.max(0,s.qty+ +el.dataset.v)},
+  jobBack:id=>S.jobs.splice(id,1),
+  sample(){$("csv").value="2026-12-11, NEFT KUMARAN FURNITURES, 510000\n2026-12-11, RTGS NILA HOME STORE, 645000\n2026-12-12, NEFT SHREE POLYMERS, -412000\n2026-12-12, BANK CHARGES, -590";return "keep"},
+  match(){const used=new Set();S.bankLines=$("csv").value.split(/\r?\n/).map(l=>l.split(",")).filter(p=>p.length>2&&isFinite(parseFloat(p.at(-1)))).map(p=>{
+    const amt=parseFloat(p.at(-1)), list=open(amt>0?S.invoices:S.bills);const m=list.find(x=>!used.has(x.id)&&Math.abs(gross(x)-Math.abs(amt))<=2);if(m)used.add(m.id);
+    return {date:p[0].trim(),desc:p.slice(1,-1).join(",").trim(),amt,id:m&&m.id,ref:m&&m.id+" · "+m.party}})},
+  confirm(i){const b=S.bankLines[i], x=(b.amt>0?S.invoices:S.bills).find(v=>v.id===b.id);if(x&&!x.paid)settle(x,b.amt>0?1:-1);b.done=true},
+  backup:()=>download("varavu-backup.json",JSON.stringify(S)),
+  reset:()=>{S=seed()}
+};
+$("app").addEventListener("click",e=>{
+  const p=e.target.closest("[data-page]");if(p){page=p.dataset.page;render();scrollTo(0,0);return}
+  const a=e.target.closest("[data-act]");if(!a)return;
+  const keep=ACT[a.dataset.act](a.dataset.id,a);
+  if(keep!=="keep"&&!["addInv","addBill","remind","gstCsv","backup"].includes(a.dataset.act)){save();render()}
+});
+$("app").addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.p!==undefined){S.products[el.dataset.p][el.dataset.k]=+el.value||0}
+  else if(el.dataset.set){S[el.dataset.set]=el.type==="number"?+el.value||0:el.value}
+  else if(el.id==="file"&&el.files[0]){el.files[0].text().then(x=>$("csv").value=x);return}
+  else if(el.id==="restore"&&el.files[0]){el.files[0].text().then(x=>{try{const d=JSON.parse(x);const old=S;S=d;try{Object.values(VIEWS).forEach(v=>v())}catch(err){S=old;throw err}save();render()}catch(err){alert("This file is not a valid backup.")}});return}
+  else return;
+  save();render();
+});
+/* ===== Insights: mattress & foam maker. All history below is generated sample data. ===== */
+Object.assign(TA,{"Insights":"நுண்ணறிவு","Sales map":"விற்பனை வரைபடம்","Day by day":"நாள்தோறும்","Demand forecast":"தேவை கணிப்பு","Chemicals & margin":"ரசாயனம் & லாபம்","Factory floor":"தொழிற்சாலை",
+"What the numbers say":"எண்கள் சொல்வது","Product by month (₹ lakh)":"தயாரிப்பு × மாதம் (₹ லட்சம்)","Darker means more sales.":"அடர் நிறம் என்றால் அதிக விற்பனை.","Every day of the last 26 weeks":"கடந்த 26 வாரங்களின் ஒவ்வொரு நாளும்","Tap a day to see it.":"ஒரு நாளைத் தட்டிப் பாருங்கள்.","Heat map":"வெப்ப வரைபடம்","3D city":"3D நகரம்","Turn":"சுழற்று","Sales":"விற்பனை","Collections":"வசூல்","Spending":"செலவு","Units made":"தயாரித்த அலகுகள்",
+"Last 30 days: sales and money out":"கடந்த 30 நாட்கள்: விற்பனையும் செலவும்","Average by weekday":"கிழமை வாரியாகச் சராசரி","Units expected next month":"அடுத்த மாதம் எதிர்பார்க்கும் அலகுகள்","Season change %":"பருவ மாற்றம் %","Average of the last 3 full months, adjusted by the season change you set.":"கடந்த 3 முழு மாதங்களின் சராசரி, நீங்கள் தரும் பருவ மாற்றத்துடன்.","Last month":"கடந்த மாதம்","Forecast":"கணிப்பு","Material to buy":"வாங்க வேண்டிய பொருள்","Needed":"தேவை","In stock":"இருப்பு","To buy":"வாங்க","Approx. cost":"தோராயச் செலவு",
+"Chemical price, ₹ per kg":"ரசாயன விலை, ₹/கிலோ","What if chemical prices change?":"ரசாயன விலை மாறினால்?","Change %":"மாற்றம் %","Margin now":"தற்போதைய லாபம்","Margin after":"மாற்றத்துக்குப் பின்","Foam cutting yield, last 12 weeks":"ஃபோம் வெட்டும் விளைச்சல், 12 வாரங்கள்","Target":"இலக்கு","Finished stock by age":"முடிந்த சரக்கின் வயது","Sales by channel":"விற்பனை வழி","Dealers":"டீலர்கள்","Hotels and hostels":"ஓட்டல், விடுதிகள்","Direct customers":"நேரடி வாடிக்கையாளர்","pays in":"பணம் தருவது","Warranty claims, last 12 months":"உத்தரவாதப் புகார்கள், 12 மாதம்","claims":"புகார்கள்","of units sold":"விற்ற அலகுகளில்","Delivery cost as share of sales":"விற்பனையில் டெலிவரி செலவு","Show table":"அட்டவணை","Under 30 days":"30 நாட்களுக்குள்","30–90 days":"30–90 நாட்கள்","Over 90 days":"90 நாட்களுக்கு மேல்",
+"Best selling day":"அதிகம் விற்கும் கிழமை","Top product":"முதன்மைத் தயாரிப்பு","of sales":"விற்பனையில்","Sales last month":"கடந்த மாத விற்பனை","against the month before":"முந்தைய மாதத்துடன்","loses money on every unit":"ஒவ்வொரு அலகிலும் நஷ்டம்","Buy before next month":"அடுத்த மாதத்துக்குள் வாங்கவும்","Foam lost in cutting this week":"இந்த வாரம் வெட்டில் இழந்த ஃபோம்","Polyol":"பாலியால்","TDI":"TDI","Quilt fabric":"குயில்ட் துணி","Coir sheet":"தேங்காய் நார் தாள்"});
+
+const PR=["Foam mattress 6 inch","Coir foam mattress","Pillow","PU foam sheet"];
+const USE={Polyol:[11,3,.4,3],TDI:[6,1.6,.22,1.6],"Quilt fabric":[9,9,1,0],"Coir sheet":[0,1,0,0]};
+const RATE={Polyol:165,TDI:260,"Quilt fabric":140,"Coir sheet":650};
+const STOCKNAME={Polyol:"Polyol",TDI:"TDI","Quilt fabric":"Quilt fabric","Coir sheet":"Coir sheet"};
+const HIST=(()=>{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const season=[1.15,1.1,1.0,1.05,1.2,1.1,.75,.85,1.05,1.15,1.1,1.0], base=[16.2,11.5,115,23], price=[6800,5400,320,1150], out=[];
+  for(let ms=Date.parse("2025-12-01");ms<NOW;ms+=DAY){const d=new Date(ms), wd=d.getUTCDay(), m=d.getUTCMonth();
+    const f=wd===0?0:season[m]*[0,.85,.9,.95,1,1.15,1.3][wd];
+    const units=base.map(b=>Math.round(b*f*(.7+rnd()*.6))), sales=units.reduce((n,u,i)=>n+u*price[i],0);
+    out.push({date:d.toISOString().slice(0,10),wd,units,Sales:sales,Collections:wd?Math.round(sales*(.6+rnd()*.7)):0,Spending:wd?Math.round(sales*(.45+rnd()*.5)+(wd===6?95000:0)):0,"Units made":wd?Math.round(units.reduce((a,b)=>a+b)*(.85+rnd()*.3)):0});
+  }return out})();
+const MONTHS=[...new Set(HIST.map(h=>h.date.slice(0,7)))].slice(0,12);
+const mname=m=>new Date(m+"-01").toLocaleDateString(isTa()?"ta-IN":"en-IN",{month:"short",timeZone:"UTC"});
+const monthUnits=(m,i)=>sum(HIST.filter(h=>h.date.startsWith(m)),h=>h.units[i]);
+const PRICE=[6800,5400,320,1150];
+const WD=()=>[1,2,3,4,5,6].map(i=>new Date(Date.UTC(2026,5,i)).toLocaleDateString(isTa()?"ta-IN":"en-IN",{weekday:"short",timeZone:"UTC"}));
+
+const UI={tab:"Sales map",metric:"Sales",view:"Heat map",day:"2026-12-11",season:0,chem:0,angle:35};
+const val=(h,m)=>h[m], show=(m,v)=>m==="Units made"?v+"":L(v);
+const days26=()=>{const first=HIST.findIndex(h=>h.date==="2026-06-15");return HIST.slice(first)};
+const heat=(v,max)=>`background:rgba(15,92,69,${(0.07+0.93*v/max).toFixed(2)});color:${v/max>.5?"#fff":"#14231d"}`;
+
+function forecastUnits(){return PR.map((_,i)=>Math.round(sum(["2026-09","2026-10","2026-11"],m=>monthUnits(m,i))/3*(1+UI.season/100)))}
+function materials(){const u=forecastUnits();return Object.keys(USE).map(k=>{const need=Math.round(sum(USE[k].map((q,i)=>q*u[i]),x=>x)), have=(S.stock.find(s=>s.name===STOCKNAME[k])||{qty:0}).qty, buy=Math.max(0,need-have);return {k,need,have,buy,cost:buy*RATE[k]}})}
+const YIELD=[91.8,92.4,90.6,91.2,89.5,90.1,92.0,91.5,88.9,89.7,90.4,88.6];
+
+function city(){
+  const D=days26(), m=UI.metric, max=Math.max(1,...D.map(h=>val(h,m))), a=UI.angle*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  const cells=[];let week=0;D.forEach(h=>{if(h.wd===1&&cells.length)week++;if(h.wd)cells.push({h,x:(week-12.5)*22,y:(h.wd-3.5)*22})});
+  const P=(x,y,z)=>[(390+x*c*1.25-y*s*1.25).toFixed(1),(215+(x*s+y*c)*.6-z).toFixed(1)];
+  const poly=(pts,fill)=>`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${fill}"/>`;
+  cells.sort((p,q)=>(p.x*s+p.y*c)-(q.x*s+q.y*c));
+  return `<svg viewBox="0 0 780 360" width="100%" style="touch-action:pan-y;cursor:grab" role="img" aria-label="${t("3D city")}">${cells.map(({h,x,y})=>{
+    const k=val(h,m)/max, z=k*130+2, lit=68-48*k, side=n=>sel?(n?"#b97708":"#d98f10"):`hsl(158 62% ${lit-(n?16:8)}%)`, v=[[-8,-8],[8,-8],[8,8],[-8,8]].map(([i,j])=>[x+i,y+j]), sel=h.date===UI.day;
+    const sides=[0,1,2,3].map(i=>[v[i],v[(i+1)%4]]).filter(([p,q])=>(p[0]+q[0])/2*s-x*s+((p[1]+q[1])/2-y)*c>0.01);
+    return `<g data-act="day" data-id="${h.date}"><title>${dt(h.date)}: ${show(m,val(h,m))}</title>${sides.map(([p,q],k)=>poly([P(...p,0),P(...q,0),P(...q,z),P(...p,z)],side(k))).join("")}${poly(v.map(p=>P(...p,z)),sel?"#f5a623":`hsl(158 55% ${lit}%)`)}</g>`}).join("")}</svg>`;
+}
+function dayHeat(){
+  const D=days26(), m=UI.metric, max=Math.max(1,...D.map(h=>val(h,m))), weeks=[];
+  D.forEach(h=>{if(h.wd===1||!weeks.length)weeks.push({start:h.date,d:{}});weeks.at(-1).d[h.wd]=h});
+  return `<div class="scroll"><div style="display:grid;grid-template-columns:52px repeat(${weeks.length},minmax(18px,1fr));gap:3px;min-width:640px;font-size:12px">${WD().map((n,i)=>`<span>${n}</span>`+weeks.map(w=>{const h=w.d[i+1];return h?`<button type="button" data-act="day" data-id="${h.date}" aria-label="${dt(h.date)}: ${show(m,val(h,m))}" title="${dt(h.date)}: ${show(m,val(h,m))}" style="height:24px;border-radius:5px;cursor:pointer;border:${h.date===UI.day?"3px solid #f5a623":"0"};${heat(val(h,m),max)}"></button>`:"<span></span>"}).join("")).join("")}</div></div>`;
+}
+function dayDetail(){const h=HIST.find(x=>x.date===UI.day);return `<p><b>${dt(h.date)}</b></p>`+kpis(kpi("Sales",L(h.Sales)),kpi("Collections",L(h.Collections)),kpi("Spending",L(h.Spending)),kpi("Units made",h["Units made"]))+table([["Product"],["Quantity",1],["Value",1]],PR.map((p,i)=>[p,h.units[i],rs(h.units[i]*PRICE[i])]))}
+const chips=(key,list)=>list.map(x=>`<button type="button" class="act ${UI[key]===x?"main":""}" aria-pressed="${UI[key]===x}" data-act="ui" data-id="${key}" data-v="${x}">${t(x)}</button>`).join("");
+const slider=(key,label,min,max)=>`<label>${t(label)}: <b>${UI[key]>0&&key!=="angle"?"+":""}${UI[key]}</b><br><input type="range" data-ins="${key}" min="${min}" max="${max}" value="${UI[key]}" style="width:min(360px,100%)"></label>`;
+
+function headlines(){
+  const D=days26(), wd=[1,2,3,4,5,6].map(i=>{const a=D.filter(h=>h.wd===i);return sum(a,h=>h.Sales)/a.length}), best=wd.indexOf(Math.max(...wd));
+  const ms=m=>sum(HIST.filter(h=>h.date.startsWith(m)),h=>h.Sales), nv=ms("2026-11"), oc=ms("2026-10"), ch=Math.round((nv/oc-1)*100);
+  const tot=PR.map((_,i)=>sum(MONTHS,m=>monthUnits(m,i))*PRICE[i]), top=tot.indexOf(Math.max(...tot));
+  const out=[[t("Best selling day"),WD()[best]+" · "+L(wd[best])],[t("Top product"),PR[top]+" · "+Math.round(tot[top]/sum(tot,x=>x)*100)+"% "+t("of sales")],[t("Sales last month"),L(nv)+" ("+(ch>0?"+":"")+ch+"% "+t("against the month before")+")"]];
+  S.products.filter(p=>p.price<p.material+p.job+p.power+p.labour).forEach(p=>out.push([esc(p.name),t("loses money on every unit")]));
+  const buy=materials().filter(x=>x.buy);if(buy.length)out.push([t("Buy before next month"),buy.map(x=>t(x.k)).join(", ")]);
+  out.push([t("Foam lost in cutting this week"),(100-YIELD.at(-1)).toFixed(1)+"%"]);
+  return out;
+}
+
+const PANES={
+"Sales map"(){
+  const M=PR.map((_,i)=>MONTHS.map(m=>monthUnits(m,i)*PRICE[i])), max=Math.max(...M.flat());
+  return card("Product by month (₹ lakh)",`<p class="small">${t("Darker means more sales.")}</p><div class="scroll"><table><thead><tr><th>${t("Product")}</th>${MONTHS.map(m=>`<th>${mname(m)}</th>`).join("")}</tr></thead><tbody>${PR.map((p,i)=>`<tr><td>${p}</td>${M[i].map(v=>`<td style="text-align:center;${heat(v,max)}">${(v/1e5).toFixed(1)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`)+
+  card("Every day of the last 26 weeks",`<div>${chips("metric",["Sales","Collections","Spending","Units made"])}</div><div style="margin:8px 0">${chips("view",["Heat map","3D city"])}</div>`+(UI.view==="3D city"?slider("angle","Turn",-180,180)+`<div id="city">${city()}</div>`:dayHeat())+`<p class="small">${t("Tap a day to see it.")}</p>`+dayDetail());
+},
+"Day by day"(){
+  const D=HIST.slice(-30), max=Math.max(...D.map(h=>Math.max(h.Sales,h.Spending)));
+  const svg=`<div class="scroll"><svg viewBox="0 0 780 300" width="100%" style="min-width:640px" role="img" aria-label="${t("Last 30 days: sales and money out")}"><line x1="0" x2="780" y1="150" y2="150" stroke="#bfc9c2"/>${D.map((h,i)=>{const x=6+i*25.8,a=h.Sales/max*125,b=h.Spending/max*125;return `<g data-act="day" data-id="${h.date}" style="cursor:pointer"><title>${dt(h.date)}: ${L(h.Sales)} / ${L(h.Spending)}</title><rect x="${x}" y="0" width="22" height="280" fill="${h.date===UI.day?"#fdefd0":"transparent"}"/><rect x="${x+2}" y="${150-a}" width="18" height="${a}" rx="4" fill="#0f5c45"/><rect x="${x+2}" y="150" width="18" height="${b}" rx="4" fill="#c8452c"/>${i%5===0?`<text x="${x+11}" y="296" text-anchor="middle" font-size="11" fill="#52635b">${dt(h.date)}</text>`:""}</g>`}).join("")}</svg></div>`;
+  const wd=[1,2,3,4,5,6].map(i=>{const a=days26().filter(h=>h.wd===i);return sum(a,h=>h.Sales)/a.length});
+  return card("Last 30 days: sales and money out",`<p><span class="pill">▲ ${t("Sales")}</span> <span class="pill bad">▼ ${t("Spending")}</span></p>`+svg+dayDetail())+card("Average by weekday",bars(WD().map((n,i)=>[n,wd[i],L(wd[i])])));
+},
+"Demand forecast"(){
+  const f=forecastUnits(), mat=materials();
+  return card("Units expected next month",`<p class="small">${t("Average of the last 3 full months, adjusted by the season change you set.")}</p>`+slider("season","Season change %",-40,40)+table([["Product"],["Last month",1],["Forecast",1],["Value",1]],PR.map((p,i)=>[p,monthUnits("2026-11",i),"<b>"+f[i]+"</b>",L(f[i]*PRICE[i])])))+
+  card("Material to buy",table([["Item"],["Needed",1],["In stock",1],["To buy",1],["Approx. cost",1]],mat.map(x=>[t(x.k),x.need,x.have,x.buy?pill(x.buy,"warn"):"0",rs(x.cost)]).concat([["<b>"+t("Total")+"</b>","","","","<b>"+rs(sum(mat,x=>x.cost))+"</b>"]])));
+},
+"Chemicals & margin"(){
+  const price={Polyol:[148,150,151,155,152,156,158,160,159,162,164,165],TDI:[225,228,240,236,232,238,245,251,248,255,258,260]};
+  const line=(a,col)=>`<polyline fill="none" stroke="${col}" stroke-width="3" points="${a.map((v,i)=>(40+i*66)+","+(190-(v-130)*1.2)).join(" ")}"/>`+a.map((v,i)=>`<text x="${40+i*66}" y="${180-(v-130)*1.2}" text-anchor="middle" font-size="11" fill="#14231d">${v}</text>`).join("");
+  const rows=PR.map((n,i)=>{const p=S.products.find(x=>x.name===n);if(!p)return null;const cost=p.material+p.job+p.power+p.labour, extra=(USE.Polyol[i]*165+USE.TDI[i]*260)*UI.chem/100, a=p.price-cost, b=a-extra;return [n,pill(rs(a)+" · "+Math.round(a/p.price*100)+"%",a<0?"bad":""),pill(rs(b)+" · "+Math.round(b/p.price*100)+"%",b<0?"bad":b/p.price<.1?"warn":"")]}).filter(Boolean);
+  return card("Chemical price, ₹ per kg",`<p><span class="pill">${t("Polyol")}</span> <span class="pill warn">${t("TDI")}</span></p><div class="scroll"><svg viewBox="0 0 800 220" width="100%" style="min-width:600px" role="img" aria-label="${t("Chemical price, ₹ per kg")}">${line(price.Polyol,"#0f5c45")}${line(price.TDI,"#b7791f")}${MONTHS.map((m,i)=>`<text x="${40+i*66}" y="212" text-anchor="middle" font-size="11" fill="#52635b">${mname(m)}</text>`).join("")}</svg></div>`)+
+  card("What if chemical prices change?",slider("chem","Change %",-20,30)+table([["Product"],["Margin now",1],["Margin after",1]],rows));
+},
+"Factory floor"(){
+  const sold=PR.map((_,i)=>sum(MONTHS,m=>monthUnits(m,i))), claims=[31,44,12,3];
+  return `<div class="cols">`+card("Foam cutting yield, last 12 weeks",bars(YIELD.map((v,i)=>["W"+(i+1),v-80,v.toFixed(1)+"%"]))+`<p class="small">${t("Target")}: 92%</p>`)+
+  card("Finished stock by age",bars([["Under 30 days",620000,L(620000)],["30–90 days",180000,L(180000)],["Over 90 days",61000,L(61000)]]))+
+  card("Sales by channel",bars([["Dealers",68,"68% · "+t("pays in")+" 52 "+t("days")],["Hotels and hostels",21,"21% · "+t("pays in")+" 67 "+t("days")],["Direct customers",11,"11% · "+t("pays in")+" 0 "+t("days")]]))+
+  card("Warranty claims, last 12 months",table([["Product"],["claims",1],["of units sold",1]],PR.map((p,i)=>[p,claims[i],(claims[i]/sold[i]*100).toFixed(2)+"%"])))+
+  card("Delivery cost as share of sales",bars([["Coimbatore",2.8,"2.8%"],["Erode",4.6,"4.6%"],["Salem",5.9,"5.9%"],["Madurai",7.4,"7.4%"]]))+`</div>`;
+}};
+
+VIEWS.Insights=()=>card("What the numbers say",`<div class="cols">${headlines().map(([a,b])=>`<div class="note"><div class="small">${a}</div><b style="font-size:18px">${b}</b></div>`).join("")}</div>`)+`<div>${chips("tab",Object.keys(PANES))}</div>`+PANES[UI.tab]();
+Object.assign(ACT,{ui:(k,el)=>{UI[k]=el.dataset.v},day:id=>{UI.day=id}});
+$("app").addEventListener("input",e=>{if(e.target.dataset.ins==="angle"){UI.angle=+e.target.value;$("city").innerHTML=city();e.target.parentNode.querySelector("b").textContent=UI.angle}});
+$("app").addEventListener("change",e=>{const k=e.target.dataset.ins;if(k&&k!=="angle"){UI[k]=+e.target.value;render()}});
+function route(){const app=location.hash==="#demo";document.body.classList.toggle("in-app",app);if(app){render();scrollTo(0,0)}}
+addEventListener("hashchange",route);
+$("langBtn2").addEventListener("click",()=>{setLang(isTa()?"en":"ta");render()});
+route();
+</script>
+</body>
+</html>
